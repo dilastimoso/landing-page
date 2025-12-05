@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenSense | Future of Farming</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-green': '#00ffa3',
+                        'glass-border': 'rgba(255, 255, 255, 0.1)',
+                        'glass-surface': 'rgba(255, 255, 255, 0.05)',
+                        'deep-bg': '#050b14',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #050b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .ambient-light {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: blob 10s infinite alternate;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #00ffa3; border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+        .blob-2 { bottom: -10%; right: -10%; width: 600px; height: 600px; background: #10b981; border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; animation-delay: 2s; }
+        .blob-3 { top: 40%; left: 40%; width: 400px; height: 400px; background: #3b82f6; border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; animation-delay: 4s; opacity: 0.2; }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            transition: all 0.4s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(0, 255, 163, 0.4);
+            box-shadow: 0 0 20px rgba(0, 255, 163, 0.2);
+        }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(0, 255, 163, 0.5);
+        }
+        
+        .btn-neon {
+            background: linear-gradient(90deg, #00ffa3 0%, #10b981 100%);
+            color: #050b14;
+            border: none;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #00ffa3 100%);
+            z-index: -1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+        
+        .btn-neon:hover::before { opacity: 1; }
+        .btn-neon:hover {
+            box-shadow: 0 0 30px rgba(0, 255, 163, 0.6);
+            transform: translateY(-2px);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050b14; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #374151; }
+        
+        .floating-icon { animation: float 6s ease-in-out infinite; }
+        .floating-icon-delayed { animation: float-delayed 6s ease-in-out infinite; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .anim-text {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .anim-shimmer {
+            background: linear-gradient(90deg, #ffffff 0%, #00ffa3 50%, #ffffff 100%);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        .anim-delay-1 { animation-delay: 0.1s; }
+        .anim-delay-2 { animation-delay: 0.2s; }
+        .anim-delay-3 { animation-delay: 0.3s; }
+        .anim-delay-4 { animation-delay: 0.4s; }
+        .anim-delay-5 { animation-delay: 0.5s; }
+        .anim-delay-6 { animation-delay: 0.6s; }
+
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-neon-green selection:text-black">
+
+    <div class="ambient-light">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <nav class="fixed w-full z-50 glass border-b-0 top-0 left-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="flex items-center gap-2 group anim-text">
+                    <svg class="w-10 h-10 text-neon-green group-hover:rotate-12 transition-transform duration-300" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21,12C21,16.97 16.97,21 12,21C7.03,21 3,16.97 3,12C3,7.03 7.03,3 12,3C14.5,3 16.76,4.03 18.36,5.64L19.78,4.22C17.75,2.19 15.03,1 12,1C5.93,1 1,5.93 1,12C1,18.07 5.93,23 12,23C18.07,23 23,18.07 23,12H21M13,17H11V15H13V17M13,13H11V7H13V13Z" />
+                        <path d="M17,12C17,10.5 16.5,9 15.5,8C14.5,7 13.5,6.5 12,6.5V8.5C12.8,8.5 13.5,8.8 14.1,9.4C14.7,10 15,10.7 15,11.5V12H17Z" class="text-white opacity-80" />
+                    </svg>
+                    <span class="text-2xl font-display font-bold text-white tracking-wider">Green<span class="text-neon-green">Sense</span></span>
+                </a>
+
+                <div class="hidden md:flex items-center gap-8 anim-text anim-delay-1">
+                    <a href="#how-it-works" class="text-gray-300 hover:text-neon-green transition duration-300 text-sm tracking-widest uppercase">How It Works</a>
+                    <button class="px-6 py-2 btn-neon rounded-full font-bold text-sm tracking-wide shadow-lg">
+                        Get Started
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative pt-32 pb-20 sm:pt-40 sm:pb-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
+            <div class="inline-block px-4 py-1 mb-6 border border-neon-green/30 rounded-full bg-neon-green/10 backdrop-blur-md anim-text">
+                <span class="text-neon-green text-xs font-bold tracking-[0.2em] uppercase animate-pulse">Next Gen Farming AI</span>
+            </div>
+            
+            <h1 class="text-5xl sm:text-7xl font-display font-bold text-white leading-tight mb-6 drop-shadow-2xl anim-text anim-delay-1">
+                Smart Insights for <br />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-green to-cyan-400 text-glow anim-shimmer">Future Farmers</span>
+            </h1>
+            
+            <p class="text-lg sm:text-xl text-gray-400 mb-10 max-w-2xl mx-auto font-light leading-relaxed anim-text anim-delay-2">
+                Turn organic transactions into digital intelligence. Reduce waste, maximize yield, and simplify management with our liquid-smooth interface.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center anim-text anim-delay-3">
+                <a href="#signup" class="px-10 py-4 btn-neon text-lg font-bold rounded-full shadow-[0_0_20px_rgba(0,255,163,0.4)] hover:shadow-[0_0_40px_rgba(0,255,163,0.6)] transition duration-300 transform hover:scale-105">
+                    Initialize System
+                </a>
+                <a href="#demo" class="px-10 py-4 glass text-white text-lg font-semibold rounded-full hover:bg-white/10 transition duration-300 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-neon-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Watch Demo
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-3xl sm:text-4xl font-display font-bold mb-16 text-center text-white anim-text anim-delay-2">
+                <span class="border-b-2 border-neon-green pb-2">System Criticals</span>
+            </h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card p-8 group anim-text anim-delay-3">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500/20 to-pink-600/20 flex items-center justify-center mb-6 border border-red-500/30 group-hover:scale-110 transition-transform duration-300">
+                        <span class="text-3xl">💰</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Blind Spots</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Hidden costs in production cycles causing undetected profit leaks in the mainframe.</p>
+                </div>
+                <div class="glass-card p-8 group anim-text anim-delay-4">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500/20 to-yellow-600/20 flex items-center justify-center mb-6 border border-orange-500/30 group-hover:scale-110 transition-transform duration-300">
+                        <span class="text-3xl">⚠️</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Biomass Waste</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Overplanting and spoilage resulting in critical efficiency loss and resource drain.</p>
+                </div>
+                <div class="glass-card p-8 group anim-text anim-delay-5">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-indigo-600/20 flex items-center justify-center mb-6 border border-purple-500/30 group-hover:scale-110 transition-transform duration-300">
+                        <span class="text-3xl">📉</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Cash Flow Flux</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Unpredictable liquidity streams due to unreliable supplier data synchronization.</p>
+                </div>
+                <div class="glass-card p-8 group anim-text anim-delay-6">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-600/20 flex items-center justify-center mb-6 border border-blue-500/30 group-hover:scale-110 transition-transform duration-300">
+                        <span class="text-3xl">🧩</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Planning Errors</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Inability to forecast crop selection demand vectors without AI assistance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="py-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl sm:text-5xl font-display font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500 mb-20 anim-text anim-shimmer">
+                System Capabilities
+            </h2>
+
+            <div class="flex flex-col md:flex-row gap-16 items-center mb-24">
+                <div class="w-full md:w-1/2 relative group">
+                    <div class="absolute inset-0 bg-neon-green/20 blur-3xl rounded-full opacity-0 group-hover:opacity-40 transition-opacity duration-700"></div>
+                    <div class="relative glass rounded-3xl p-6 border border-white/10 shadow-2xl floating-icon">
+                        <div class="h-64 bg-black/40 rounded-2xl flex items-center justify-center border border-white/5 relative overflow-hidden">
+                            <div class="absolute top-4 left-4 right-4 h-8 bg-white/5 rounded-full flex items-center px-4 gap-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            </div>
+                            <div class="space-y-3 w-3/4">
+                                <div class="h-4 bg-neon-green/20 rounded w-full animate-pulse"></div>
+                                <div class="h-4 bg-white/10 rounded w-2/3"></div>
+                                <div class="h-4 bg-white/10 rounded w-1/2"></div>
+                            </div>
+                        </div>
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-neon-green/20 backdrop-blur-md rounded-2xl border border-neon-green/30 flex items-center justify-center floating-icon-delayed">
+                            <span class="text-3xl">＋</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-1/2">
+                    <h3 class="text-3xl font-display font-bold text-white mb-6 anim-text">1. Seamless Data Logging</h3>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed anim-text anim-delay-1">
+                        Input biological assets and financial vectors instantly. Our liquid interface accepts mobile and web inputs with zero latency.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-center text-gray-300 anim-text anim-delay-2">
+                            <span class="w-6 h-6 rounded-full bg-neon-green/20 text-neon-green flex items-center justify-center text-xs mr-3 font-bold">✓</span>
+                            <span>Touch-optimized input streams</span>
+                        </li>
+                        <li class="flex items-center text-gray-300 anim-text anim-delay-3">
+                            <span class="w-6 h-6 rounded-full bg-neon-green/20 text-neon-green flex items-center justify-center text-xs mr-3 font-bold">✓</span>
+                            <span>Automated expense categorization</span>
+                        </li>
+                        <li class="flex items-center text-gray-300 anim-text anim-delay-4">
+                            <span class="w-6 h-6 rounded-full bg-neon-green/20 text-neon-green flex items-center justify-center text-xs mr-3 font-bold">✓</span>
+                            <span>Encrypted cloud storage</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row-reverse gap-16 items-center mb-24">
+                <div class="w-full md:w-1/2 relative group">
+                    <div class="absolute inset-0 bg-blue-500/20 blur-3xl rounded-full opacity-0 group-hover:opacity-40 transition-opacity duration-700"></div>
+                    <div class="relative glass rounded-3xl p-6 border border-white/10 shadow-2xl floating-icon-delayed">
+                        <div class="h-64 bg-black/40 rounded-2xl flex items-end justify-center border border-white/5 p-8 gap-4">
+                            <div class="w-8 bg-gradient-to-t from-blue-600 to-cyan-400 rounded-t-lg h-1/3 animate-[pulse_3s_ease-in-out_infinite]"></div>
+                            <div class="w-8 bg-gradient-to-t from-purple-600 to-pink-400 rounded-t-lg h-2/3 animate-[pulse_4s_ease-in-out_infinite]"></div>
+                            <div class="w-8 bg-gradient-to-t from-neon-green to-emerald-400 rounded-t-lg h-full animate-[pulse_2s_ease-in-out_infinite]"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-1/2">
+                    <h3 class="text-3xl font-display font-bold text-white mb-6 anim-text">2. Neural Network Insights</h3>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed anim-text anim-delay-1">
+                        We process the noise to find the signal. Profit per crop, cost per plant, and seasonal algorithms are calculated automatically.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-center text-gray-300 anim-text anim-delay-2">
+                            <span class="w-6 h-6 rounded-full bg-cyan-400/20 text-cyan-400 flex items-center justify-center text-xs mr-3 font-bold">✓</span>
+                            <span>Holographic data visualization</span>
+                        </li>
+                        <li class="flex items-center text-gray-300 anim-text anim-delay-3">
+                            <span class="w-6 h-6 rounded-full bg-cyan-400/20 text-cyan-400 flex items-center justify-center text-xs mr-3 font-bold">✓</span>
+                            <span>Zero-math intuitive interface</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-16 items-center">
+                <div class="w-full md:w-1/2 relative group">
+                    <div class="absolute inset-0 bg-purple-500/20 blur-3xl rounded-full opacity-0 group-hover:opacity-40 transition-opacity duration-700"></div>
+                    <div class="relative glass rounded-3xl p-6 border border-white/10 shadow-2xl floating-icon">
+                        <div class="h-64 bg-black/40 rounded-2xl flex flex-col items-center justify-center border border-white/5 gap-4">
+                            <div class="w-full max-w-[200px] p-4 glass rounded-xl border-l-4 border-neon-green flex items-start gap-3 transform translate-x-4">
+                                <div class="w-2 h-2 rounded-full bg-neon-green mt-2 animate-ping"></div>
+                                <div>
+                                    <div class="h-2 w-20 bg-white/20 rounded mb-2"></div>
+                                    <div class="h-2 w-32 bg-white/10 rounded"></div>
+                                </div>
+                            </div>
+                            <div class="w-full max-w-[200px] p-4 glass rounded-xl border-l-4 border-red-500 flex items-start gap-3 transform -translate-x-4">
+                                <div class="w-2 h-2 rounded-full bg-red-500 mt-2"></div>
+                                <div>
+                                    <div class="h-2 w-20 bg-white/20 rounded mb-2"></div>
+                                    <div class="h-2 w-24 bg-white/10 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-1/2">
+                    <h3 class="text-3xl font-display font-bold text-white mb-6 anim-text">3. Predictive Alerts</h3>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed anim-text anim-delay-1">
+                        The system watches your farm 24/7. Receive proactive notifications on performance anomalies and profitability spikes.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-center text-gray-300 anim-text anim-delay-2">
+                            <span class="w-6 h-6 rounded-full bg-purple-400/20 text-purple-400 flex items-center justify-center text-xs mr-3 font-bold">✓</span>
+                            <span>Predictive demand modeling</span>
+                        </li>
+                        <li class="flex items-center text-gray-300 anim-text anim-delay-3">
+                            <span class="w-6 h-6 rounded-full bg-purple-400/20 text-purple-400 flex items-center justify-center text-xs mr-3 font-bold">✓</span>
+                            <span>Inventory waste protocols</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative">
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] z-[-1]"></div>
+        
+        <div class="max-w-5xl mx-auto px-6 text-center">
+            <h2 class="text-4xl font-display font-bold mb-12 text-white anim-text">System Compatible With</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-20">
+                <div class="glass p-6 rounded-xl hover:bg-white/5 transition duration-300 anim-text anim-delay-1">
+                    <span class="block text-neon-green font-bold mb-2">01</span>
+                    <span class="text-sm text-gray-300">Small Scale Greenhouses</span>
+                </div>
+                <div class="glass p-6 rounded-xl hover:bg-white/5 transition duration-300 anim-text anim-delay-2">
+                    <span class="block text-neon-green font-bold mb-2">02</span>
+                    <span class="text-sm text-gray-300">Vertical & Indoor Farms</span>
+                </div>
+                <div class="glass p-6 rounded-xl hover:bg-white/5 transition duration-300 anim-text anim-delay-3">
+                    <span class="block text-neon-green font-bold mb-2">03</span>
+                    <span class="text-sm text-gray-300">Direct-to-Market Sellers</span>
+                </div>
+                <div class="glass p-6 rounded-xl hover:bg-white/5 transition duration-300 anim-text anim-delay-4">
+                    <span class="block text-neon-green font-bold mb-2">04</span>
+                    <span class="text-sm text-gray-300">Smart Agriculture Tech</span>
+                </div>
+            </div>
+
+            <div id="signup" class="glass-card p-10 sm:p-16 border border-neon-green/30 relative overflow-hidden anim-text anim-delay-5">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-neon-green to-transparent"></div>
+                
+                <h3 class="text-4xl font-display font-bold mb-6 text-white anim-text">Ready to Upgrade?</h3>
+                <p class="text-gray-400 mb-8 max-w-xl mx-auto anim-text anim-delay-1">Join the network of data-driven farmers maximizing their yield through intelligent analysis.</p>
+                
+                <form class="max-w-md mx-auto flex flex-col gap-4 anim-text anim-delay-2">
+                    <input type="email" placeholder="Enter your email frequency" class="w-full px-6 py-4 rounded-xl bg-black/40 border border-white/10 text-white focus:outline-none focus:border-neon-green transition duration-300 placeholder-gray-600">
+                    <button type="button" class="w-full px-6 py-4 btn-neon font-bold text-lg rounded-xl shadow-lg">
+                        Execute Sign Up
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-white/5 bg-black/40 backdrop-blur-sm py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-6 anim-text anim-delay-1">
+            <div>
+                <span class="text-2xl font-display font-bold text-white tracking-wider block mb-2">Green<span class="text-neon-green">Sense</span></span>
+                <p class="text-gray-500 text-sm">© 2025 Intelligent Farm Management Systems.</p>
+            </div>
+            <div class="flex gap-6 text-sm text-gray-400">
+                <a href="#" class="hover:text-neon-green transition duration-300">Protocols</a>
+                <a href="#" class="hover:text-neon-green transition duration-300">Data Privacy</a>
+                <a href="#" class="hover:text-neon-green transition duration-300">Support Node</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
